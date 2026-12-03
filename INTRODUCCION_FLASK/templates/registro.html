@@ -1,37 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div>
-        <h1>REGISTRO</h1>
-        <form action="/registro" method="POST">
-            <label>Nombre(s):</label>
-            <input type="text" name="nombre" required>
-            <br><br>
-            <label>Apellido paterno:</label>
-            <input type="text" name="apellido_p" required>
-            <br><br>
-            <label>Apellido materno:</label>
-            <input type="text" name="apellido_m" required>
-            <br><br>
-            <label>Correo:</label>
-            <input type="email" name="correo" required>
-            <br><br>
-            <label>Contraseña:</label>
-            <input type="password" name="password" required>
-            <br><br>
-            <label for="id_rol">Tipo de usuario</label>
-                <select name="id_rol" id="id_rol" required>
-                    <option value="1">Administrador</option>
-                    <option value="2">Usuario X</option>
-                </select>
-            <button type="submit">Registrarse</button>
-        </form>
-        <a href="{{ url_for('login') }}">Regresar al login</a>
+<body class="min-h-screen bg-base-200 flex items-center justify-center p-4">
+    <div class="card w-full max-w-md bg-base-100 shadow-xl">
+        <div class="card-body">
+            <h1 class="card-title text-2xl font-bold justify-center mb-4">Crear Cuenta</h1>
+            <form action="/registro" method="POST" class="space-y-3">
+                <div class="form-control">
+                    <label class="label" for="nombre">
+                        <span class="label-text font-medium">Nombre(s)</span>
+                    </label>
+                    <input type="text" id="nombre" name="nombre" class="input input-bordered w-full" required />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="form-control">
+                        <label class="label" for="apellido_p">
+                            <span class="label-text font-medium">Apellido paterno</span>
+                        </label>
+                        <input type="text" id="apellido_p" name="apellido_p" class="input input-bordered w-full" required />
+                    </div>
+                    <div class="form-control">
+                        <label class="label" for="apellido_m">
+                            <span class="label-text font-medium">Apellido materno</span>
+                        </label>
+                        <input type="text" id="apellido_m" name="apellido_m" class="input input-bordered w-full" required />
+                    </div>
+                </div>
+                <div class="form-control">
+                    <label class="label" for="correo">
+                        <span class="label-text font-medium">Correo</span>
+                    </label>
+                    <input type="email" id="correo" name="correo" placeholder="ejemplo@correo.com" class="input input-bordered w-full" required />
+                </div>
+                <div class="form-control">
+                    <label class="label" for="password">
+                        <span class="label-text font-medium">Contraseña</span>
+                    </label>
+                    <input type="password" id="password" name="password" placeholder="••••••••" class="input input-bordered w-full" required />
+                </div>
+                <div class="form-control">
+                    <label class="label" for="id_rol">
+                        <span class="label-text font-medium">Tipo de usuario</span>
+                    </label>
+                    <select name="id_rol" id="id_rol" class="select select-bordered w-full" required>
+                        <option value="1">Administrador</option>
+                        <option value="2">Usuario X</option>
+                    </select>
+                </div>
+                <div class="form-control pt-2">
+                    <button type="submit" class="btn btn-primary w-full">Registrarse</button>
+                </div>
+            </form>
+            <div class="mt-4 text-center">
+                <a href="{{ url_for('login') }}" class="link link-primary text-sm font-semibold">Regresar al login</a>
+            </div>
+        </div>
     </div>
 </body>
 </html>
