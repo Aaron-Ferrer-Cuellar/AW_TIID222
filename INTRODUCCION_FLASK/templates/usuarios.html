@@ -1,0 +1,121 @@
+{% extends 'nav_footer.html' %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Autos</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-base-200 min-h-screen p-6">
+
+    <h1 class="text-3xl font-bold">
+      Bienvenido, {{ nombre }}
+    </h1>
+    <div class="space-y-6">
+        <h1 class="text-3xl font-bold text-center mb-8">GESTION DE AUTOS</h1>
+
+        {% with mensajes = get_flashed_messages() %}
+            {% if mensajes %}
+                {% for msj in mensajes %}
+                    <div class="alert alert-info">
+                        <span>{{ msj }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card bg-base-100 shadow-xl p-6">
+            <form action="/guardar" method="post" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <input type="text" name="txtMarca" placeholder="Marca del carro" class="input input-bordered w-full" required>
+                <input type="text" name="txtModelo" placeholder="Modelo del carro" class="input input-bordered w-full" required>
+                <input type="number" name="txtAnio" placeholder="Año del carro" class="input input-bordered w-full" required>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </form>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl p-6">
+          <div class="max-h-[45vh] overflow-y-auto overflow-x-auto">
+              <table class="table table-pin-rows">
+                  <thead>
+                      <tr class="bg-base-100">
+                          <th>Id</th>
+                          <th>Marca</th>
+                          <th>Modelo</th>
+                          <th>Año del carro</th>
+                          <th>Acciones</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {% for alb in listAutos %}
+                      <tr>
+                          <td>{{ alb.0 }}</td>
+                          <td>{{ alb.1 }}</td>
+                          <td>{{ alb.2 }}</td>
+                          <td>{{ alb.3 }}</td>
+                          <td class="space-x-2 whitespace-nowrap">
+                              <button
+                                  type="button"
+                                  class="btn btn-outline"
+                                  onclick="abrirModalEditar('{{ alb.0 }}', '{{ alb.1 }}', '{{ alb.2 }}', '{{ alb.3 }}')"
+                              >
+                                  Editar
+                              </button>
+      
+                              <form
+                                  action="{{ url_for('eliminar_auto', id=alb.0) }}"
+                                  method="POST"
+                                  class="inline"
+                                  onsubmit="return confirm('¿Estás seguro de que deseas eliminar este auto?');"
+                              >
+                                  <button type="submit" class="btn btn-outline btn-error">Eliminar</button>
+                              </form>
+                          </td>
+                      </tr>
+                      {% endfor %}
+                  </tbody>
+              </table>
+          </div>
+      </div>
+
+    <dialog id="modalEditarAuto" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg mb-4">Editar Auto</h3>
+            <form id="formEditarAuto" method="POST" class="space-y-4">
+                <div>
+                    <label class="label"><span class="label-text">Marca</span></label>
+                    <input id="editMarca" type="text" name="txtMarca" class="input input-bordered w-full" required>
+                </div>
+                <div>
+                    <label class="label"><span class="label-text">Modelo</span></label>
+                    <input id="editModelo" type="text" name="txtModelo" class="input input-bordered w-full" required>
+                </div>
+                <div>
+                    <label class="label"><span class="label-text">Año</span></label>
+                    <input id="editAnio" type="number" name="txtAnio" class="input input-bordered w-full" required>
+                </div>
+                <div class="modal-action">
+                    <button type="button" class="btn" onclick="document.getElementById('modalEditarAuto').close()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Actualizar</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <script>
+        function abrirModalEditar(id, marca, modelo, anio) {
+            document.getElementById("formEditarAuto").action = `/actualizar-auto/${id}`;
+            document.getElementById("editMarca").value = marca;
+            document.getElementById("editModelo").value = modelo;
+            document.getElementById("editAnio").value = anio;
+            document.getElementById("modalEditarAuto").showModal();
+        }
+    </script>
+
+</body>
+</html>
+{% endblock %}
+

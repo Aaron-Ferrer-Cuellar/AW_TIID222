@@ -1,0 +1,308 @@
+{% extends 'nav_footer.html' %}
+
+{% block content %}
+
+<div class="p-10">
+
+<div class="p-10">
+  
+  {% with mensajes = get_flashed_messages() %}
+      {% if mensajes %}
+        {% for mensaje in mensajes %}
+        <div role="alert" class="alert alert-success">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          {{ mensaje }}
+        </div>
+        {% endfor %}
+      {% endif %}
+  {% endwith %}
+
+  <!-- Modal de registrar usuarios -->
+  <dialog id="my_modal_1" class="modal">
+    <div class="modal-box max-w-2xl rounded-2xl p-6 md:p-8 shadow-2xl border border-base-300 bg-base-100">
+      <!-- Encabezado -->
+      <div class="flex items-start justify-between border-b border-base-200 pb-4 mb-6">
+        <div>
+          <h3 class="text-xl font-bold text-base-content">Registrar nuevo usuario</h3>
+          <p class="text-sm text-base-content/60 mt-1">Completa los datos para crear una cuenta en el sistema.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-circle btn-ghost" onclick="my_modal_1.close()" aria-label="Cerrar">✕</button>
+      </div>
+  
+      <!-- Formulario -->
+      <form action="/registro" method="POST" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Nombre -->
+          <div class="form-control">
+            <label class="label py-1">
+              <span class="label-text font-medium">Nombre</span>
+            </label>
+            <input
+              type="text"
+              name="nombre"
+              required
+              minlength="3"
+              maxlength="30"
+              pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+              placeholder="Ej. Carlos"
+              class="input input-bordered validator w-full focus:input-primary"
+            />
+            <p class="validator-hint text-xs mt-1">
+              Mínimo 3 letras, máximo 30. Solo letras.
+            </p>
+          </div>
+  
+          <!-- Apellido Paterno -->
+          <div class="form-control">
+            <label class="label py-1">
+              <span class="label-text font-medium">Apellido paterno</span>
+            </label>
+            <input
+              type="text"
+              name="apellido_p"
+              required
+              minlength="3"
+              maxlength="30"
+              pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+              placeholder="Ej. Pérez"
+              class="input input-bordered validator w-full focus:input-primary"
+            />
+            <p class="validator-hint text-xs mt-1">
+              Mínimo 3 letras, máximo 30. Solo letras.
+            </p>
+          </div>
+  
+          <!-- Apellido Materno -->
+          <div class="form-control">
+            <label class="label py-1">
+              <span class="label-text font-medium">Apellido materno</span>
+            </label>
+            <input
+              type="text"
+              name="apellido_m"
+              required
+              minlength="3"
+              maxlength="30"
+              pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+"
+              placeholder="Ej. López"
+              class="input input-bordered validator w-full focus:input-primary"
+            />
+            <p class="validator-hint text-xs mt-1">
+              Mínimo 3 letras, máximo 30. Solo letras.
+            </p>
+          </div>
+  
+          <!-- Correo -->
+          <div class="form-control">
+            <label class="label py-1">
+              <span class="label-text font-medium">Correo electrónico</span>
+            </label>
+            <input
+              type="email"
+              name="correo"
+              required
+              placeholder="correo@ejemplo.com"
+              class="input input-bordered validator w-full focus:input-primary"
+            />
+            <p class="validator-hint text-xs mt-1">Escribe un correo válido.</p>
+          </div>
+  
+          <!-- Contraseña -->
+          <div class="form-control">
+            <label class="label py-1">
+              <span class="label-text font-medium">Contraseña</span>
+            </label>
+            <input
+              type="password"
+              name="password"
+              required
+              minlength="8"
+              pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+              placeholder="••••••••"
+              class="input input-bordered validator w-full focus:input-primary"
+            />
+            <p class="validator-hint text-xs mt-1 leading-relaxed">
+              Mínimo 8 caracteres, con al menos:<br />
+              • Una mayúscula · Una minúscula · Un número
+            </p>
+          </div>
+  
+          <!-- Tipo de usuario -->
+          <div class="form-control">
+            <label for="id_rol" class="label py-1">
+              <span class="label-text font-medium">Tipo de usuario</span>
+            </label>
+            <select name="id_rol" id="id_rol" required class="select select-bordered w-full focus:select-primary">
+              <option value="1">Administrador</option>
+              <option value="2">Usuario</option>
+            </select>
+          </div>
+        </div>
+  
+        <!-- Acciones del modal -->
+        <div class="modal-action border-t border-base-200 pt-4 mt-6 flex justify-end gap-2">
+          <button type="button" class="btn btn-ghost" onclick="my_modal_1.close()">Cancelar</button>
+          <button type="submit" class="btn btn-primary px-6">Registrarse</button>
+        </div>
+      </form>
+    </div>
+  
+    <!-- Cierra al hacer clic fuera del modal -->
+    <form method="dialog" class="modal-backdrop">
+      <button>close</button>
+    </form>
+  </dialog>
+
+  <!-- Modal de editar usuario -->
+  <dialog id="modal_editar" class="modal">
+    <div class="modal-box max-w-2xl rounded-2xl p-6 md:p-8 shadow-2xl border border-base-300 bg-base-100">
+      <div class="flex items-start justify-between border-b border-base-200 pb-4 mb-6">
+        <div>
+          <h3 class="text-xl font-bold text-base-content">Editar usuario</h3>
+          <p class="text-sm text-base-content/60 mt-1">Modifica los datos o asigna una nueva contraseña.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-circle btn-ghost" onclick="modal_editar.close()" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="form_editar" method="POST" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text font-medium">Nombre</span></label>
+            <input type="text" id="edit_nombre" name="nombre" required minlength="3" maxlength="30" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" class="input input-bordered validator w-full focus:input-primary" />
+            <p class="validator-hint text-xs mt-1">Mínimo 3 letras, máximo 30. Solo letras.</p>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text font-medium">Apellido paterno</span></label>
+            <input type="text" id="edit_apellido_p" name="apellido_p" required minlength="3" maxlength="30" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" class="input input-bordered validator w-full focus:input-primary" />
+            <p class="validator-hint text-xs mt-1">Mínimo 3 letras, máximo 30. Solo letras.</p>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text font-medium">Apellido materno</span></label>
+            <input type="text" id="edit_apellido_m" name="apellido_m" required minlength="3" maxlength="30" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+" class="input input-bordered validator w-full focus:input-primary" />
+            <p class="validator-hint text-xs mt-1">Mínimo 3 letras, máximo 30. Solo letras.</p>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text font-medium">Correo electrónico</span></label>
+            <input type="email" id="edit_correo" name="correo" required class="input input-bordered validator w-full focus:input-primary" />
+            <p class="validator-hint text-xs mt-1">Escribe un correo válido.</p>
+          </div>
+
+          <div class="form-control">
+            <label class="label py-1"><span class="label-text font-medium">Nueva contraseña (opcional)</span></label>
+            <input
+              type="password"
+              id="edit_password"
+              name="password"
+              minlength="8"
+              pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+              placeholder="Dejar vacío para no cambiar"
+              class="input input-bordered validator w-full focus:input-primary"
+            />
+            <p class="validator-hint text-xs mt-1 leading-relaxed">
+              Si la cambias: mín. 8 caracteres, una mayúscula, una minúscula y un número.
+            </p>
+          </div>
+
+          <div class="form-control">
+            <label for="edit_id_rol" class="label py-1"><span class="label-text font-medium">Tipo de usuario</span></label>
+            <select name="id_rol" id="edit_id_rol" required class="select select-bordered w-full focus:select-primary">
+              <option value="1">Administrador</option>
+              <option value="2">Usuario</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-action border-t border-base-200 pt-4 mt-6 flex justify-end gap-2">
+          <button type="button" class="btn btn-ghost" onclick="modal_editar.close()">Cancelar</button>
+          <button type="submit" class="btn btn-info px-6">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+
+    <form method="dialog" class="modal-backdrop">
+      <button>close</button>
+    </form>
+  </dialog>
+
+  <script>
+    function abrirModalEditar(id, nombre, apellido_p, apellido_m, correo, rol) {
+      document.getElementById('form_editar').action = '/editar/' + id;
+      document.getElementById('edit_nombre').value = nombre;
+      document.getElementById('edit_apellido_p').value = apellido_p;
+      document.getElementById('edit_apellido_m').value = apellido_m;
+      document.getElementById('edit_correo').value = correo;
+      document.getElementById('edit_password').value = '';
+      document.getElementById('edit_id_rol').value = (rol === 'administrador' || rol === 'Administrador' || rol === '1') ? '1' : '2';
+      document.getElementById('modal_editar').showModal();
+    }
+  </script>
+
+  <!-- Tabla de usuarios -->
+  <div class="flex w-full flex-col lg:flex-row">
+    <h2 class="text-xl font-bold mb-4 grid h-8 grow place-items-center">Usuarios registrados</h2>
+    <button class="btn btn-active btn-secondary bg-blue-700 border-none" onclick="my_modal_1.showModal()">Registrar Usuario</button>
+  </div>
+
+  <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+    <table class="table table-zebra w-full">
+
+      <thead class="bg-base-200 text-base-content uppercase text-xs font-bold">
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Apellido Paterno</th>
+          <th>Apellido Materno</th>
+          <th>Correo</th>
+          <th>Rol</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody class="text-sm">
+        {% for usuario in listUsers %}
+        <tr class="hover">
+          <th class="font-mono text-xs opacity-70">{{ usuario[0] }}</th>
+          <td class="font-medium">{{ usuario[1] }}</td>
+          <td>{{ usuario[2] }}</td>
+          <td>{{ usuario[3] }}</td>
+          <td class="text-base-content/80">{{ usuario[4] }}</td>
+          <td>
+            {% if usuario[5] == 'Administrador' or usuario[5] == 1 %}
+              <span class="badge badge-primary badge-sm">Administrador</span>
+            {% else %}
+              <span class="badge badge-ghost badge-sm">{{ usuario[5] }}</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <div class="join">
+              <button
+                type="button"
+                class="btn btn-xs btn-outline btn-info join-item mr-8"
+                onclick="abrirModalEditar('{{ usuario[0] }}', '{{ usuario[1] }}', '{{ usuario[2] }}', '{{ usuario[3] }}', '{{ usuario[4] }}', '{{ usuario[5] }}')"
+              >
+                Editar contraseña
+              </button>
+              <form action="/eliminar/{{ usuario[0] }}" method="POST" class="inline" onsubmit="return confirm('¿Seguro que deseas eliminar este usuario?');">
+                <button type="submit" class="btn btn-xs btn-outline btn-error join-item">Eliminar</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center py-8 text-base-content/60 italic">
+            No hay usuarios registrados
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  </div>
+
+{% endblock %}
